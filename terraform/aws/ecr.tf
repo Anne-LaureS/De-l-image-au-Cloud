@@ -1,5 +1,5 @@
 resource "aws_ecr_repository" "demo_web" {
-  name = "bc/demo-web"
+  name = "bc/demo-web-al"
 
   # Empêche l'écrasement d'un tag existant : un "docker push" sur un tag
   # déjà publié échoue (ImageTagAlreadyExistsException). C'est la

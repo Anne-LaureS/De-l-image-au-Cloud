@@ -7,6 +7,8 @@
 crash.log
 crash.*.log
 .terraform.lock.hcl
+tfplan
+tfplan.json
 
 # Divers
 .DS_Store

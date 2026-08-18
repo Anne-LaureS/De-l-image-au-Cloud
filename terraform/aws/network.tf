@@ -52,7 +52,7 @@ resource "aws_security_group" "web" {
   }
 
   egress {
-    description = "Sortie nécessaire pour tirer l'image ECR et les logs CloudWatch"
+    description = "Pull image ECR et envoi des logs CloudWatch"
     from_port   = 0
     to_port     = 0
     protocol    = "-1"
