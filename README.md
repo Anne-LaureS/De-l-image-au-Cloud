@@ -6,6 +6,7 @@
 ![Nginx](https://img.shields.io/badge/Nginx-unprivileged-009639?logo=nginx&logoColor=white)
 ![Security](https://img.shields.io/badge/Security-OWASP%20headers-critical?logo=owasp&logoColor=white)
 ![License](https://img.shields.io/badge/license-Éducatif-lightgrey)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-green)](LICENSE)
 
 > 🎓 Module 4 · IaC & Gestion des configurations
 >
@@ -105,3 +106,10 @@ Voir 👉 [`docs/tp3-rapport.md`](docs/tp3-rapport.md) — rapport complet :
 - 📊 tableau comparatif Trivy (alpine vs slim)
 - 🔐 incident tj-actions ↔ tags immuables
 - 🦠 question de fond : non-root + rootfs read-only face à Doki
+
+---
+
+## 📜 Licence
+
+Publié sous licence [MIT](LICENSE) © 2026 Anne-LaureS : réutilisation libre, à condition de conserver la
+mention de copyright. Fourni « tel quel », sans garantie.
