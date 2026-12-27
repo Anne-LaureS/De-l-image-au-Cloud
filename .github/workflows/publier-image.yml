@@ -1,0 +1,34 @@
+name: Publier l'image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docker/web/**"
+      - ".github/workflows/publier-image.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    steps:
+      # Action épinglée par SHA : un tag peut être déplacé, pas un commit
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Se connecter à GitHub Container Registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Construire l'image
+        run: |
+          docker build \
+            --label org.opencontainers.image.source="${{ github.server_url }}/${{ github.repository }}" \
+            -t ghcr.io/anne-laures/demo-web:latest \
+            -t ghcr.io/anne-laures/demo-web:${{ github.sha }} \
+            docker/web
+
+      - name: Publier l'image
+        run: docker push --all-tags ghcr.io/anne-laures/demo-web

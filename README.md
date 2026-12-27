@@ -17,6 +17,19 @@
 
 ---
 
+## 📦 Image publiée
+
+Déploiement réalisé sur un compte AWS de formation, qui n'est plus actif.
+L'image reste construite et publiée sur GitHub à chaque modification de `docker/web/`.
+
+```bash
+docker run --rm -p 8080:8080 ghcr.io/anne-laures/demo-web:latest
+```
+
+Puis ouvrir <http://localhost:8080>.
+
+---
+
 ## 📁 Arborescence
 
 ```
