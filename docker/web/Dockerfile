@@ -1,15 +1,15 @@
 # syntax=docker/dockerfile:1.7
 #
-# anne-laure/demo-web — image nginx durcie servant une page statique
+# demo-web : image nginx durcie servant une page statique
 #
-# Choix de durcissement (justifiés dans docs/tp3-rapport.md) :
+# Choix de durcissement (justifiés dans docs/rapport.md) :
 #  1. Base "nginx-unprivileged" : nginx tourne nativement en tant qu'utilisateur
 #     non-root (uid 101) et écoute sur le port 8080 (>1024), pas besoin de
 #     CAP_NET_BIND_SERVICE ni de root pour binder le port.
 #  2. Tag de base épinglé (pas de "latest") pour la reproductibilité et
 #     limiter la dérive supply-chain.
 #  3. Variante alpine choisie pour réduire la surface d'attaque (moins de
-#     paquets, image plus petite -> moins de CVE potentielles) — comparée
+#     paquets, image plus petite -> moins de CVE potentielles) : comparée
 #     à la variante "slim" (debian) dans le rapport.
 #  4. Aucun paquet supplémentaire installé : pas de shell utilitaire, pas
 #     de curl/wget superflu dans l'image finale.
@@ -23,9 +23,9 @@
 
 FROM nginxinc/nginx-unprivileged:1.27-alpine
 
-LABEL org.opencontainers.image.title="bc/demo-web" \
-      org.opencontainers.image.description="Page statique nginx durcie - TP3 Module 4" \
-      org.opencontainers.image.vendor="BC Design Systems"
+LABEL org.opencontainers.image.title="demo-web" \
+      org.opencontainers.image.description="Page statique nginx durcie" \
+      org.opencontainers.image.vendor="Anne-LaureS"
 
 # Configuration nginx durcie (en-têtes OWASP, server_tokens off, blocage /\.)
 COPY --chown=nginx:nginx default.conf /etc/nginx/conf.d/default.conf

@@ -1,4 +1,4 @@
-# 🐳 TP3 — De l'image au cloud
+# 🐳 De l'image au cloud
 
 ☁️ Fournisseur choisi : **AWS** (ECR + ECS Fargate)
 
@@ -13,7 +13,7 @@
 |---|---|
 | Base `nginxinc/nginx-unprivileged:1.27-alpine` | nginx tourne nativement en uid non-root (101) et écoute sur le port 8080 (>1024) : pas de `CAP_NET_BIND_SERVICE` ni de root nécessaires pour binder le port. |
 | Tag de base épinglé (`1.27-alpine`, pas `latest`) | Reproductibilité du build, réduction de la dérive supply-chain (une nouvelle version de base ne s'invite pas silencieusement). |
-| Variante **alpine** | Moins de paquets système embarqués que `debian-slim` ⇒ surface d'attaque et nombre de CVE potentielles réduits (mesuré en partie 4). |
+| Variante **alpine** | Moins de paquets système embarqués que `debian-slim` ⇒ surface d'attaque et nombre de CVE potentielles réduits (mesuré en section 3). |
 | Aucun paquet supplémentaire installé | Pas de shell utilitaire ni d'outils réseau (`curl`, `wget`) superflus disponibles pour un attaquant post-compromission. |
 | `COPY --chown=nginx:nginx` | Le contenu appartient à l'utilisateur applicatif, pas à root ; compatible avec un rootfs en lecture seule au runtime. |
 | `USER nginx` explicite | Défense en profondeur (même si l'image de base le fait déjà par défaut). |
@@ -22,7 +22,7 @@
 
 ---
 
-## 🔍 2. `curl -sI` — avant / après durcissement
+## 🔍 2. `curl -sI` : avant / après durcissement
 
 ### ❌ Avant durcissement (`nginx:1.27` vanilla, `docker run -p 8082:80 nginx:1.27`)
 
@@ -66,12 +66,12 @@ sont tous présents dans la réponse durcie, absents dans la réponse vanilla.
 **Le mot `nginx` apparaît-il encore ?**
 Oui, partiellement : `server_tokens off` supprime uniquement le **numéro de
 version** (`nginx/1.27.5` → `nginx`). Le nom du logiciel reste visible ;
-seule la version — l'information exploitable pour cibler une CVE connue —
+seule la version, l'information exploitable pour cibler une CVE connue,
 disparaît.
 
 ---
 
-## 📊 3. Comparaison des vulnérabilités (Trivy) — alpine vs slim
+## 📊 3. Comparaison des vulnérabilités (Trivy) : alpine vs slim
 
 ### Résultat `anne-laure/demo-web:0.1.0` (base `nginx-unprivileged:1.27-alpine`, alpine 3.21.3)
 
@@ -93,7 +93,7 @@ Détail des paquets concernés :
 | zlib | CVE-2026-22184 (buffer overflow untgz) | HIGH | 1.3.1-r2 | 1.3.2-r0 |
 
 **Point notable** : la quasi-totalité des CVE ont un correctif disponible
-(`Fixed Version` renseigné) — la base `1.27-alpine` embarquée dans l'image
+(`Fixed Version` renseigné) : la base `1.27-alpine` embarquée dans l'image
 n'a simplement pas encore reçu ces derniers patchs alpine. Un `docker build
 --pull` régulier (ou l'ajout d'un `RUN apk upgrade --no-cache` dans le
 Dockerfile) réduirait déjà une bonne partie de ce total sans changer de
@@ -129,14 +129,14 @@ taille disque ou en "content size") par rapport à la variante debian/slim.
 Ce n'est pas une coïncidence : moins de paquets système embarqués signifie
 mécaniquement moins de code tiers exposé, donc moins de CVE possibles et
 une image plus légère à télécharger/scanner/démarrer. C'est l'argument
-principal en faveur du choix alpine retenu en partie A, au prix d'une base
+principal en faveur du choix alpine retenu en section 1, au prix d'une base
 musl moins répandue en production que glibc (à mettre en balance selon
-le contexte — certaines applications compilées pour glibc ne fonctionnent
+le contexte : certaines applications compilées pour glibc ne fonctionnent
 pas nativement sous musl).
 
 ---
 
-## 🔐 4. Push sur un tag immuable — lien avec tj-actions
+## 🔐 4. Push sur un tag immuable : lien avec tj-actions
 
 🚧 **Blocage rencontré (compte AWS partagé, utilisateur IAM `simonnet`)** :
 la création du registre ECR (`terraform apply -target=aws_ecr_repository.demo_web`)
@@ -155,19 +155,19 @@ successifs, sans deviner de nom de ressource au hasard) :
 
 | Service testé | Action | Résultat |
 |---|---|---|
-| EC2 (VPC, subnet, Internet Gateway, route table, security group) | `Create*` | ✅ Autorisé — toute la couche réseau a été provisionnée avec succès |
+| EC2 (VPC, subnet, Internet Gateway, route table, security group) | `Create*` | ✅ Autorisé : toute la couche réseau a été provisionnée avec succès |
 | EC2 | `DescribeVpcs` | ✅ Autorisé |
 | ECR | `CreateRepository`, `DescribeRepositories` | ❌ `AccessDenied` |
 | IAM | `CreateRole`, `ListRoles`, `ListAttachedUserPolicies`, `ListUserPolicies` | ❌ `AccessDenied` |
 | ECS | `ListClusters` | ❌ `AccessDenied` |
 
 🔎 **Conclusion de l'investigation** : le compte AWS partagé applique un
-scope de permissions précis à l'utilisateur `simonnet` — l'ensemble de la
+scope de permissions précis à l'utilisateur `simonnet` : l'ensemble de la
 couche réseau (EC2) est autorisé en création, mais tout ce qui touche à
 l'identité (IAM) et aux conteneurs (ECR, ECS) est explicitement refusé,
 indépendamment du nom donné aux ressources (testé avec plusieurs noms de
 repository ECR différents, même résultat systématique). Ce n'est donc pas
-un problème de nommage ou de code Terraform — le plan Terraform se génère
+un problème de nommage ou de code Terraform : le plan Terraform se génère
 correctement (`terraform plan` aboutit sans erreur) et les ressources
 réseau se créent sans problème ; seul l'appel réel aux API IAM/ECR/ECS est
 rejeté par la politique IAM du compte.
@@ -179,14 +179,14 @@ sur le compte partagé (`vpc-07cbe47a143f25607`, `subnet-042a3317440ba6ecd`,
 `sg-05fb31b00fb7b69bd`).
 
 ⛔ **Ce qui reste bloqué en attente de droits complémentaires** : création du
-registre ECR, des rôles IAM d'exécution/de tâche, et du cluster ECS —
-et donc l'ensemble du test d'immutabilité de tag demandé ci-dessous, qui
+registre ECR, des rôles IAM d'exécution/de tâche et du cluster ECS,
+donc l'ensemble du test d'immutabilité de tag prévu ci-dessous, qui
 nécessite un push réel sur un registre existant.
 
 ---
 
 *Le paragraphe ci-dessous documente ce qui **aurait dû** se produire lors
-du test d'immutabilité, une fois le registre ECR accessible — logique
+du test d'immutabilité, une fois le registre ECR accessible : logique
 vérifiée sur la configuration Terraform (`image_tag_mutability = "IMMUTABLE"`)
 mais non testée en conditions réelles faute d'accès.*
 
@@ -204,17 +204,17 @@ avait compromis l'action GitHub `tj-actions/changed-files` en modifiant
 rétroactivement le contenu pointé par des tags de versions déjà publiées
 (retag), de sorte que les pipelines CI qui référençaient l'action par tag
 (ex. `@v45`) récupéraient silencieusement du code malveillant sans qu'aucune
-nouvelle version n'apparaisse — le code a exfiltré des secrets CI en clair
+nouvelle version n'apparaisse : le code a exfiltré des secrets CI en clair
 dans les logs de build. Un tag ECR **immuable** empêche exactement ce
 scénario côté registre d'images : impossible de faire pointer un tag déjà
 publié vers un contenu différent. C'est aussi pourquoi le déploiement
-(partie C) référence l'image **par digest** et non par tag : même si un
+sur ECS référence l'image **par digest** et non par tag : même si un
 tag mutable existait ailleurs dans la chaîne, le digest garantit que c'est
 strictement l'octet-pour-octet validé qui est déployé.
 
 ---
 
-## 🦠 5. Question de fond — utilisateur non-root & rootfs en lecture seule face à Doki
+## 🦠 5. Question de fond : utilisateur non-root & rootfs en lecture seule face à Doki
 
 **Doki** est un malware Linux/conteneur qui cible en priorité les hôtes
 Docker mal configurés (API Docker exposée sans authentification, socket
@@ -258,7 +258,7 @@ compromis (cron, binaires déposés sur disque, comptes/clés SSH ajoutés).
   un exploit de type container escape via une CVE noyau n'est pas neutralisé
   par ces deux mesures (elles réduisent la probabilité de scénario "classique"
   mais pas ce type de vecteur).
-- **Les volumes/tmpfs explicitement montés en écriture** : dans ce TP,
+- **Les volumes/tmpfs explicitement montés en écriture** : ici,
   `/tmp`, `/var/cache/nginx` et `/var/run` restent inscriptibles (nécessaire
   au fonctionnement de nginx) ; un attaquant qui obtient l'exécution de code
   peut toujours écrire dans ces emplacements temporaires, même si cela ne
@@ -268,5 +268,5 @@ compromis (cron, binaires déposés sur disque, comptes/clés SSH ajoutés).
 mesures de **confinement post-compromission** efficaces contre la
 persistance et l'altération du conteneur, mais ne remplacent ni le
 filtrage réseau, ni la sécurisation du démon Docker/de l'hôte, ni le
-patching du noyau — c'est une couche de défense en profondeur, pas une
+patching du noyau : c'est une couche de défense en profondeur, pas une
 protection à elle seule suffisante contre un malware comme Doki.

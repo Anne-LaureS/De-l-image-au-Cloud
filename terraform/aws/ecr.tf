@@ -1,10 +1,10 @@
 resource "aws_ecr_repository" "demo_web" {
-  name = "bc/demo-web-al"
+  name = "demo-web"
 
   # Empêche l'écrasement d'un tag existant : un "docker push" sur un tag
   # déjà publié échoue (ImageTagAlreadyExistsException). C'est la
   # protection directe contre le scénario tj-actions/changed-files
-  # (retag malveillant d'une release existante) — cf. rapport, partie B.
+  # (retag malveillant d'une release existante) : cf. rapport, section 4.
   image_tag_mutability = "IMMUTABLE"
 
   image_scanning_configuration {
@@ -19,12 +19,11 @@ resource "aws_ecr_repository" "demo_web" {
 
   tags = {
     Project = var.project
-    TP      = "TP3-module4"
   }
 }
 
 # Politique de cycle de vie : purge les images non taguées après 14 jours
-# (bonne pratique, hors périmètre strict du TP mais pertinente en prod)
+# (bonne pratique, pertinente en prod)
 resource "aws_ecr_lifecycle_policy" "demo_web" {
   repository = aws_ecr_repository.demo_web.name
 
