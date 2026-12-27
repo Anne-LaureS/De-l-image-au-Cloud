@@ -13,6 +13,7 @@ sur GitHub Container Registry. Le déploiement sur AWS (ECR puis ECS Fargate) es
 ## 🗺️ En un coup d'œil
 
 ```mermaid
+%%{init: {"themeVariables":{"fontSize":"12px"},"flowchart":{"nodeSpacing":20,"rankSpacing":22,"padding":6}}}%%
 flowchart LR
   R["❓ Image par défaut :<br/>version exposée, aucun en-tête,<br/>paquets inutiles"]:::risk
   D["🐳 Image durcie<br/>non root, en-têtes OWASP,<br/>base alpine"]:::step
